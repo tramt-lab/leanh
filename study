@@ -1,0 +1,1370 @@
+cat > /mnt/user-data/outputs/tutor_app.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathMentor — Hệ thống gia sư Toán 1-1</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0e14;
+  --bg2:#12151e;
+  --bg3:#181c27;
+  --bg4:#1e2333;
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.11);
+  --border3:rgba(255,255,255,0.18);
+  --text:#e4e8f4;
+  --text2:#8b92a8;
+  --text3:#4a5168;
+  --accent:#6c8fff;
+  --accent2:#4d6fe8;
+  --green:#3ecf8e;
+  --amber:#f5a623;
+  --red:#f06060;
+  --purple:#a78bfa;
+  --teal:#26c4a0;
+  --font:'DM Sans',sans-serif;
+  --font-display:'Playfair Display',serif;
+  --mono:'DM Mono',monospace;
+  --r:10px;
+  --r-lg:14px;
+  --r-xl:20px;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border3);border-radius:3px}
+
+/* ── LAYOUT ── */
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.sidebar-logo{
+  padding:24px 20px 18px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.logo-icon{
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+.logo-text{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text)}
+.logo-sub{font-size:10px;color:var(--text3);margin-top:1px}
+
+.student-card{
+  margin:14px 14px 8px;
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  padding:12px 14px;
+  display:flex;align-items:center;gap:10px;
+}
+.avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,#4d6fe8,#a78bfa);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:600;color:white;flex-shrink:0;font-family:var(--font-display);
+}
+.student-name{font-size:13px;font-weight:500;color:var(--text)}
+.student-meta{font-size:11px;color:var(--text3);margin-top:1px}
+.role-badge{
+  margin-left:auto;font-size:9px;padding:2px 7px;
+  border-radius:20px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;
+  background:rgba(108,143,255,0.12);color:var(--accent);
+  border:1px solid rgba(108,143,255,0.2);
+}
+
+.nav-section{padding:10px 14px 4px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3)}
+.nav-item{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 14px;margin:1px 8px;border-radius:var(--r);
+  cursor:pointer;color:var(--text2);font-size:13px;font-weight:400;
+  transition:all 0.15s;border:1px solid transparent;
+  user-select:none;
+}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:rgba(108,143,255,0.1);color:var(--accent);border-color:rgba(108,143,255,0.15)}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:10px;background:var(--accent2);color:white;padding:1px 6px;border-radius:10px;font-weight:500}
+
+.sidebar-footer{
+  margin-top:auto;padding:14px;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+}
+.sidebar-footer .av{width:28px;height:28px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:12px}
+.sidebar-footer .name{font-size:12px;color:var(--text2)}
+.sidebar-footer .role{font-size:10px;color:var(--text3)}
+
+/* ── MAIN ── */
+.main{overflow-y:auto;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(12,14,20,0.85);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 28px;height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;
+}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.page-title{font-size:15px;font-weight:500;color:var(--text)}
+.page-sub{font-size:12px;color:var(--text3)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:32px;height:32px;border-radius:8px;border:1px solid var(--border2);
+  background:var(--bg3);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--text2);font-size:14px;transition:all 0.15s;
+}
+.icon-btn:hover{background:var(--bg4);color:var(--text)}
+
+.content{padding:24px 28px;flex:1}
+.panel{display:none}
+.panel.active{display:block;animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS & LAYOUT ── */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:20px}
+.grid-12{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:20px}
+.grid-21{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:20px}
+
+.card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:18px 20px;
+  transition:border-color 0.2s;
+}
+.card:hover{border-color:var(--border2)}
+.card-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.card-title-icon{font-size:14px}
+
+.stat-val{font-size:28px;font-weight:600;font-family:var(--mono);color:var(--text);letter-spacing:-0.5px}
+.stat-label{font-size:11px;color:var(--text3);margin-top:3px}
+.stat-delta{font-size:11px;margin-top:6px;display:flex;align-items:center;gap:4px}
+.delta-up{color:var(--green)}
+.delta-down{color:var(--red)}
+
+/* ── PROGRESS BARS ── */
+.prog-row{margin-bottom:12px}
+.prog-header{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.prog-name{color:var(--text)}
+.prog-val{color:var(--text2);font-family:var(--mono)}
+.prog-track{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500}
+.badge-green{background:rgba(62,207,142,0.12);color:var(--green);border:1px solid rgba(62,207,142,0.2)}
+.badge-amber{background:rgba(245,166,35,0.12);color:var(--amber);border:1px solid rgba(245,166,35,0.2)}
+.badge-red{background:rgba(240,96,96,0.12);color:var(--red);border:1px solid rgba(240,96,96,0.2)}
+.badge-blue{background:rgba(108,143,255,0.12);color:var(--accent);border:1px solid rgba(108,143,255,0.2)}
+.badge-purple{background:rgba(167,139,250,0.12);color:var(--purple);border:1px solid rgba(167,139,250,0.2)}
+.badge-teal{background:rgba(38,196,160,0.12);color:var(--teal);border:1px solid rgba(38,196,160,0.2)}
+
+/* ── SECTION ── */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-size:13px;font-weight:500;color:var(--text)}
+.section-sub{font-size:12px;color:var(--text3)}
+.link-btn{font-size:12px;color:var(--accent);cursor:pointer;display:flex;align-items:center;gap:4px}
+.link-btn:hover{text-decoration:underline}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r);font-size:13px;font-weight:500;font-family:var(--font);cursor:pointer;transition:all 0.15s;border:none}
+.btn-primary{background:var(--accent);color:white}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-secondary{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}
+.btn-secondary:hover{background:var(--bg4);color:var(--text)}
+.btn-sm{padding:5px 12px;font-size:12px}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:2px;background:var(--bg3);border-radius:var(--r);padding:3px;margin-bottom:20px;width:fit-content}
+.tab{padding:6px 16px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text3);transition:all 0.15s;user-select:none}
+.tab.active{background:var(--bg2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+
+/* ── CHART CONTAINER ── */
+.chart-wrap{position:relative;height:200px}
+.chart-wrap.tall{height:260px}
+
+/* ── TABLE ── */
+.table-wrap{border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:var(--bg3)}
+th{padding:10px 14px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);border-bottom:1px solid var(--border)}
+td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text2)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,0.015)}
+
+/* ── TIMELINE ── */
+.timeline{padding:4px 0}
+.timeline-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+.timeline-item:last-child{border-bottom:none}
+.timeline-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:5px}
+.timeline-dot.green{background:var(--green)}
+.timeline-dot.amber{background:var(--amber)}
+.timeline-dot.red{background:var(--red)}
+.timeline-content{flex:1}
+.timeline-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.timeline-meta{font-size:11px;color:var(--text3);margin-bottom:6px}
+.timeline-body{font-size:12px;color:var(--text2);line-height:1.6}
+
+/* ── SCORE RING ── */
+.score-ring-wrap{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+.score-ring-val{font-size:32px;font-weight:700;font-family:var(--mono);color:var(--text)}
+.score-ring-label{font-size:11px;color:var(--text3)}
+
+/* ── ROADMAP ── */
+.roadmap-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;border-radius:var(--r);
+  border:1px solid var(--border);background:var(--bg2);
+  margin-bottom:6px;transition:all 0.15s;cursor:pointer;
+}
+.roadmap-row:hover{border-color:var(--border2);background:var(--bg3)}
+.roadmap-row.active{border-color:rgba(108,143,255,0.3);background:rgba(108,143,255,0.05)}
+.roadmap-num{
+  width:28px;height:28px;border-radius:7px;background:var(--bg4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:600;color:var(--text3);font-family:var(--mono);flex-shrink:0;
+}
+.roadmap-num.done{background:rgba(62,207,142,0.12);color:var(--green)}
+.roadmap-num.current{background:rgba(108,143,255,0.15);color:var(--accent)}
+.roadmap-topic{font-size:13px;font-weight:500;color:var(--text);flex:1}
+.roadmap-date{font-size:11px;color:var(--text3)}
+.roadmap-status{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap}
+.status-done{background:rgba(62,207,142,0.1);color:var(--green)}
+.status-current{background:rgba(108,143,255,0.1);color:var(--accent)}
+.status-upcoming{background:var(--bg4);color:var(--text3)}
+.status-revision{background:rgba(245,166,35,0.1);color:var(--amber)}
+
+/* ── SESSION DETAIL ── */
+.session-detail{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-xl);padding:24px}
+.session-hero{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.session-topic{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--text);margin-bottom:6px}
+.session-meta-row{display:flex;gap:16px;flex-wrap:wrap}
+.session-meta-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text3)}
+.session-meta-icon{font-size:14px}
+
+.scores-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}
+.score-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px;text-align:center}
+.score-item-val{font-size:22px;font-weight:700;font-family:var(--mono);margin-bottom:3px}
+.score-item-label{font-size:10px;color:var(--text3)}
+.score-item-bar{height:3px;border-radius:2px;margin-top:8px;background:var(--bg4)}
+.score-item-fill{height:100%;border-radius:2px}
+
+.journal-section{margin-top:20px}
+.journal-block{padding:14px;background:var(--bg3);border-radius:var(--r);border-left:3px solid;margin-bottom:8px}
+.journal-block-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px}
+.journal-block-body{font-size:13px;color:var(--text2);line-height:1.7}
+
+/* ── PORTFOLIO ── */
+.portfolio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.portfolio-item{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-lg);
+  overflow:hidden;cursor:pointer;transition:all 0.2s;
+}
+.portfolio-item:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.portfolio-thumb{height:120px;display:flex;align-items:center;justify-content:center;font-size:32px;background:var(--bg4)}
+.portfolio-info{padding:12px}
+.portfolio-name{font-size:12px;font-weight:500;color:var(--text);margin-bottom:3px}
+.portfolio-date{font-size:11px;color:var(--text3)}
+
+/* ── AI CHAT ── */
+.chat-layout{display:grid;grid-template-columns:1fr 280px;gap:16px;height:calc(100vh - 140px);min-height:500px}
+.chat-main{display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden}
+.chat-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.ai-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ai-name{font-size:14px;font-weight:600;color:var(--text)}
+.ai-status{font-size:11px;color:var(--green);display:flex;align-items:center;gap:5px}
+.ai-status::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.chat-msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:80%;font-size:13px;line-height:1.6}
+.msg.ai{align-self:flex-start}
+.msg.user{align-self:flex-end}
+.msg-bubble{padding:11px 15px;border-radius:4px 14px 14px 14px}
+.msg.ai .msg-bubble{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.msg.user .msg-bubble{background:var(--accent);color:white;border-radius:14px 4px 14px 14px}
+.chat-input-row{padding:14px 16px;border-top:1px solid var(--border);display:flex;gap:8px}
+.chat-input-row input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);font-size:13px;font-family:var(--font);padding:10px 14px;outline:none;transition:border-color 0.15s}
+.chat-input-row input:focus{border-color:var(--accent)}
+.chat-input-row input::placeholder{color:var(--text3)}
+.send-btn{background:var(--accent);color:white;border:none;border-radius:var(--r);padding:10px 16px;cursor:pointer;font-size:13px;font-family:var(--font);font-weight:500;transition:all 0.15s}
+.send-btn:hover{background:var(--accent2)}
+.send-btn:disabled{opacity:0.5;cursor:not-allowed}
+
+.chat-sidebar{display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.chat-sidebar-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px}
+.chat-sidebar-title{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:10px}
+.quick-btn{width:100%;text-align:left;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);color:var(--text2);font-size:12px;font-family:var(--font);padding:9px 12px;cursor:pointer;margin-bottom:6px;transition:all 0.15s;line-height:1.4}
+.quick-btn:last-child{margin-bottom:0}
+.quick-btn:hover{background:rgba(108,143,255,0.08);color:var(--accent);border-color:rgba(108,143,255,0.2)}
+
+.ctx-row{display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px}
+.ctx-key{color:var(--text3)}
+.ctx-val{font-weight:500;color:var(--text);font-family:var(--mono)}
+
+/* ── AI INSIGHTS ── */
+.insight-card{
+  border-radius:var(--r-lg);padding:14px 16px;margin-bottom:10px;
+  display:flex;gap:12px;align-items:flex-start;
+  border:1px solid;
+}
+.insight-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.insight-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.insight-body{font-size:12px;line-height:1.6}
+.insight-warn{background:rgba(245,166,35,0.06);border-color:rgba(245,166,35,0.2)}
+.insight-warn .insight-title{color:var(--amber)}
+.insight-warn .insight-body{color:rgba(245,166,35,0.7)}
+.insight-good{background:rgba(62,207,142,0.06);border-color:rgba(62,207,142,0.2)}
+.insight-good .insight-title{color:var(--green)}
+.insight-good .insight-body{color:rgba(62,207,142,0.7)}
+.insight-info{background:rgba(108,143,255,0.06);border-color:rgba(108,143,255,0.2)}
+.insight-info .insight-title{color:var(--accent)}
+.insight-info .insight-body{color:rgba(108,143,255,0.7)}
+
+/* ── FORMS ── */
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text3);margin-bottom:6px}
+.form-input,.form-select,.form-textarea{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--r);color:var(--text);font-size:13px;font-family:var(--font);
+  padding:9px 12px;outline:none;transition:border-color 0.15s;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent)}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--text3)}
+.form-textarea{resize:vertical;min-height:80px}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:48px 20px;color:var(--text3)}
+.empty-icon{font-size:36px;margin-bottom:12px}
+.empty-title{font-size:14px;font-weight:500;color:var(--text2);margin-bottom:6px}
+.empty-body{font-size:12px;line-height:1.6}
+
+/* ── LOADING ── */
+.typing-dot{display:inline-block;width:6px;height:6px;background:var(--text3);border-radius:50%;animation:blink 1.2s infinite;margin:0 1px}
+.typing-dot:nth-child(2){animation-delay:0.2s}
+.typing-dot:nth-child(3){animation-delay:0.4s}
+@keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:1fr}
+  .portfolio-grid{grid-template-columns:repeat(2,1fr)}
+  .scores-grid{grid-template-columns:repeat(3,1fr)}
+  .chat-layout{grid-template-columns:1fr}
+  .chat-sidebar{display:none}
+}
+@media(max-width:600px){
+  .content{padding:16px}
+  .grid-4,.grid-3,.grid-2,.grid-12,.grid-21{grid-template-columns:1fr}
+  .topbar{padding:0 16px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">∑</div>
+    <div>
+      <div class="logo-text">MathMentor</div>
+      <div class="logo-sub">Hệ thống gia sư 1-1</div>
+    </div>
+  </div>
+
+  <div class="student-card">
+    <div class="avatar">NT</div>
+    <div>
+      <div class="student-name">Nguyễn Tuấn Anh</div>
+      <div class="student-meta">Lớp 12A2 · THPT Chu Văn An</div>
+    </div>
+    <div class="role-badge">Teacher</div>
+  </div>
+
+  <div class="nav-section">Tổng quan</div>
+  <div class="nav-item active" onclick="showPanel('dashboard')">
+    <span class="nav-icon">◈</span> Dashboard
+  </div>
+  <div class="nav-item" onclick="showPanel('roadmap')">
+    <span class="nav-icon">◎</span> Roadmap
+    <span class="nav-badge">102</span>
+  </div>
+
+  <div class="nav-section">Học tập</div>
+  <div class="nav-item" onclick="showPanel('sessions')">
+    <span class="nav-icon">◷</span> Buổi học
+  </div>
+  <div class="nav-item" onclick="showPanel('portfolio')">
+    <span class="nav-icon">◻</span> Portfolio
+  </div>
+  <div class="nav-item" onclick="showPanel('progress')">
+    <span class="nav-icon">◈</span> Tiến độ
+  </div>
+
+  <div class="nav-section">AI</div>
+  <div class="nav-item" onclick="showPanel('ai')">
+    <span class="nav-icon">◑</span> AI Coach
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="av">👤</div>
+    <div>
+      <div class="name">Trần Minh Giảng</div>
+      <div class="role">Gia sư Toán</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="page-title" id="page-title">Dashboard</div>
+        <div class="page-sub" id="page-sub">Xem nhanh tình hình học tập</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn" title="Thông báo">🔔</div>
+      <div class="icon-btn" title="Cài đặt">⚙</div>
+      <button class="btn btn-primary btn-sm" onclick="showPanel('sessions')">+ Ghi buổi học</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══════════════════════════════════════
+         PANEL: DASHBOARD
+    ══════════════════════════════════════ -->
+    <div class="panel active" id="panel-dashboard">
+
+      <!-- STATS ROW -->
+      <div class="grid-4">
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">◎</span> Buổi đã học</div>
+          <div class="stat-val">28</div>
+          <div class="stat-label">/ 102 buổi tổng</div>
+          <div class="stat-delta delta-up">↑ 4 buổi tháng này</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">◈</span> Điểm TB</div>
+          <div class="stat-val" style="color:var(--green)">6.4</div>
+          <div class="stat-label">/ 10 · mục tiêu: 7.0</div>
+          <div class="stat-delta delta-up">↑ +0.8 so với tháng trước</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">◑</span> Growth Index</div>
+          <div class="stat-val" style="color:var(--purple)">74</div>
+          <div class="stat-label">/ 100 · Good</div>
+          <div class="stat-delta delta-up">↑ +6 điểm tháng 5</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">◷</span> Còn lại</div>
+          <div class="stat-val" style="color:var(--amber)">20</div>
+          <div class="stat-label">ngày đến kỳ thi THPT</div>
+          <div class="stat-delta delta-down">↓ Cần tăng tốc!</div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="grid-21">
+        <div class="card">
+          <div class="section-header">
+            <div class="card-title">Tiến độ theo thời gian</div>
+            <div style="display:flex;gap:4px">
+              <div class="tab active" onclick="switchChartTab(this,'1m')" style="padding:4px 10px;font-size:11px">1T</div>
+              <div class="tab" onclick="switchChartTab(this,'3m')" style="padding:4px 10px;font-size:11px">3T</div>
+              <div class="tab" onclick="switchChartTab(this,'all')" style="padding:4px 10px;font-size:11px">Tất cả</div>
+            </div>
+          </div>
+          <div class="chart-wrap tall">
+            <canvas id="progress-chart" role="img" aria-label="Biểu đồ tiến độ học tập theo thời gian"></canvas>
+          </div>
+          <div style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3)"><span style="width:10px;height:3px;background:#6c8fff;display:inline-block;border-radius:2px"></span>Logic Thinking</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3)"><span style="width:10px;height:3px;background:#3ecf8e;display:inline-block;border-radius:2px"></span>Participation</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3)"><span style="width:10px;height:3px;background:#f5a623;display:inline-block;border-radius:2px"></span>Confidence</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3)"><span style="width:10px;height:3px;background:#a78bfa;display:inline-block;border-radius:2px"></span>Homework</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Learning Growth Score</div>
+          <div style="text-align:center;padding:16px 0 12px">
+            <div style="position:relative;display:inline-block">
+              <canvas id="ring-chart" width="140" height="140" role="img" aria-label="Learning Growth Score: 74 điểm — Good"></canvas>
+              <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <div style="font-size:30px;font-weight:700;font-family:var(--mono);color:var(--purple)">74</div>
+                <div style="font-size:10px;color:var(--text3)">Good</div>
+              </div>
+            </div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-header"><span class="prog-name">Logic Thinking</span><span class="prog-val">8/10</span></div>
+            <div class="prog-track"><div class="prog-fill" style="width:80%;background:var(--accent)"></div></div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-header"><span class="prog-name">Participation</span><span class="prog-val">7/10</span></div>
+            <div class="prog-track"><div class="prog-fill" style="width:70%;background:var(--green)"></div></div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-header"><span class="prog-name">Persistence</span><span class="prog-val">7/10</span></div>
+            <div class="prog-track"><div class="prog-fill" style="width:70%;background:var(--teal)"></div></div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-header"><span class="prog-name">Application</span><span class="prog-val">6/10</span></div>
+            <div class="prog-track"><div class="prog-fill" style="width:60%;background:var(--amber)"></div></div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-header"><span class="prog-name">Confidence</span><span class="prog-val">6/10</span></div>
+            <div class="prog-track"><div class="prog-fill" style="width:60%;background:var(--purple)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM ROW -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title">Buổi học gần đây</div>
+            <div class="link-btn" onclick="showPanel('sessions')">Xem tất cả →</div>
+          </div>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot green"></div>
+              <div class="timeline-content">
+                <div class="timeline-title">Tích phân — Phương pháp từng phần</div>
+                <div class="timeline-meta">Thứ 7, 18/05/2026 · 90 phút</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <span class="badge badge-green">Logic: 8</span>
+                  <span class="badge badge-blue">Tham gia: 7</span>
+                  <span class="badge badge-amber">Bài tập: 3/5</span>
+                </div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot green"></div>
+              <div class="timeline-content">
+                <div class="timeline-title">Hình học Oxyz — Phương trình mặt phẳng</div>
+                <div class="timeline-meta">Thứ 4, 14/05/2026 · 90 phút</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <span class="badge badge-green">Logic: 7</span>
+                  <span class="badge badge-blue">Tham gia: 8</span>
+                  <span class="badge badge-green">Bài tập: 5/5</span>
+                </div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot amber"></div>
+              <div class="timeline-content">
+                <div class="timeline-title">Tích phân — Ứng dụng tính diện tích</div>
+                <div class="timeline-meta">Thứ 7, 11/05/2026 · 90 phút</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <span class="badge badge-amber">Logic: 6</span>
+                  <span class="badge badge-blue">Tham gia: 6</span>
+                  <span class="badge badge-red">Bài tập: 2/5</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title">AI Coach — Gợi ý hôm nay</div>
+            <div class="link-btn" onclick="showPanel('ai')">Chat →</div>
+          </div>
+          <div class="insight-card insight-warn">
+            <div class="insight-icon">⚠</div>
+            <div>
+              <div class="insight-title">Điểm Confidence giảm</div>
+              <div class="insight-body">Confidence giảm 15% trong 4 tuần. Nên tăng bài dễ để lấy lại tự tin trước kỳ thi.</div>
+            </div>
+          </div>
+          <div class="insight-card insight-good">
+            <div class="insight-icon">✓</div>
+            <div>
+              <div class="insight-title">Logic Thinking tiến bộ tốt</div>
+              <div class="insight-body">Logic Thinking tăng từ 5 lên 8 trong 2 tháng. Duy trì thói quen giải thích cách giải.</div>
+            </div>
+          </div>
+          <div class="insight-card insight-info">
+            <div class="insight-icon">→</div>
+            <div>
+              <div class="insight-title">Gợi ý cho buổi tiếp theo</div>
+              <div class="insight-body">Ôn lại 3 bài Tích phân mức cơ bản + 2 bài Hình học Oxyz trước khi thi thử lần 3.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /panel-dashboard -->
+
+
+    <!-- ══════════════════════════════════════
+         PANEL: ROADMAP
+    ══════════════════════════════════════ -->
+    <div class="panel" id="panel-roadmap">
+      <div class="grid-4" style="margin-bottom:20px">
+        <div class="card"><div class="card-title">Tổng buổi</div><div class="stat-val">102</div><div class="stat-label">Thứ 4 & Thứ 7</div></div>
+        <div class="card"><div class="card-title">Đã hoàn thành</div><div class="stat-val" style="color:var(--green)">28</div><div class="stat-label">27.5% roadmap</div></div>
+        <div class="card"><div class="card-title">Còn lại</div><div class="stat-val" style="color:var(--amber)">74</div><div class="stat-label">buổi học</div></div>
+        <div class="card"><div class="card-title">Revision needed</div><div class="stat-val" style="color:var(--red)">5</div><div class="stat-label">buổi cần ôn lại</div></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">Lịch trình 102 buổi học</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="badge badge-green">● Completed</span>
+            <span class="badge badge-blue">● In Progress</span>
+            <span class="badge badge-amber">● Revision</span>
+            <button class="btn btn-secondary btn-sm">+ Thêm buổi</button>
+          </div>
+        </div>
+        <div id="roadmap-list"></div>
+      </div>
+    </div><!-- /panel-roadmap -->
+
+
+    <!-- ══════════════════════════════════════
+         PANEL: SESSIONS
+    ══════════════════════════════════════ -->
+    <div class="panel" id="panel-sessions">
+      <div class="grid-2" style="margin-bottom:20px">
+        <!-- Danh sách -->
+        <div class="card" style="max-height:70vh;overflow-y:auto">
+          <div class="section-header">
+            <div class="section-title">Danh sách buổi học</div>
+            <button class="btn btn-primary btn-sm" onclick="showNewSession()">+ Ghi buổi mới</button>
+          </div>
+          <div id="session-list"></div>
+        </div>
+        <!-- Chi tiết -->
+        <div id="session-detail-wrap">
+          <div class="session-detail">
+            <div class="session-hero">
+              <div>
+                <div class="session-topic">Tích phân — Phương pháp từng phần</div>
+                <div class="session-meta-row">
+                  <span class="session-meta-item"><span class="session-meta-icon">📅</span> Thứ 7, 18/05/2026</span>
+                  <span class="session-meta-item"><span class="session-meta-icon">⏱</span> 90 phút</span>
+                  <span class="badge badge-green">Completed</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-title">Đánh giá buổi học</div>
+            <div class="scores-grid">
+              <div class="score-item">
+                <div class="score-item-val" style="color:var(--accent)">8</div>
+                <div class="score-item-label">Logic</div>
+                <div class="score-item-bar"><div class="score-item-fill" style="width:80%;background:var(--accent)"></div></div>
+              </div>
+              <div class="score-item">
+                <div class="score-item-val" style="color:var(--green)">7</div>
+                <div class="score-item-label">Participation</div>
+                <div class="score-item-bar"><div class="score-item-fill" style="width:70%;background:var(--green)"></div></div>
+              </div>
+              <div class="score-item">
+                <div class="score-item-val" style="color:var(--teal)">8</div>
+                <div class="score-item-label">Persistence</div>
+                <div class="score-item-bar"><div class="score-item-fill" style="width:80%;background:var(--teal)"></div></div>
+              </div>
+              <div class="score-item">
+                <div class="score-item-val" style="color:var(--amber)">6</div>
+                <div class="score-item-label">Application</div>
+                <div class="score-item-bar"><div class="score-item-fill" style="width:60%;background:var(--amber)"></div></div>
+              </div>
+              <div class="score-item">
+                <div class="score-item-val" style="color:var(--purple)">6</div>
+                <div class="score-item-label">Confidence</div>
+                <div class="score-item-bar"><div class="score-item-fill" style="width:60%;background:var(--purple)"></div></div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="card-title">Kiến thức áp dụng</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
+              <span class="badge badge-blue">Công thức ∫u dv = uv - ∫v du</span>
+              <span class="badge badge-blue">Chọn u và dv hợp lý</span>
+              <span class="badge badge-blue">Tích phân lặp</span>
+            </div>
+
+            <div class="card-title">Nhật ký buổi học</div>
+            <div class="journal-section">
+              <div class="journal-block" style="border-left-color:var(--green)">
+                <div class="journal-block-title" style="color:var(--green)">✓ Điểm mạnh hôm nay</div>
+                <div class="journal-block-body">Tuấn Anh nắm được quy tắc chọn u và dv rất nhanh. Giải được 4/5 bài tập mức cơ bản và trung bình một cách độc lập sau khi được hướng dẫn lần đầu.</div>
+              </div>
+              <div class="journal-block" style="border-left-color:var(--amber)">
+                <div class="journal-block-title" style="color:var(--amber)">⚠ Khó khăn gặp phải</div>
+                <div class="journal-block-body">Còn lúng túng khi tích phân xuất hiện trong cả u lẫn dv (dạng tích phân lặp). Chưa nhớ được điều kiện xác định khi có log trong biểu thức.</div>
+              </div>
+              <div class="journal-block" style="border-left-color:var(--accent)">
+                <div class="journal-block-title" style="color:var(--accent)">→ Mục tiêu buổi tiếp theo</div>
+                <div class="journal-block-body">Ôn lại 3 bài tích phân lặp + 2 bài ứng dụng tính diện tích. Mục tiêu: làm đúng 4/5 bài trong 20 phút.</div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="card-title">Bài tập về nhà</div>
+            <div id="hw-list" style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg3);border-radius:var(--r)">
+                <span style="font-size:14px">✅</span>
+                <span style="font-size:13px;color:var(--text2)">SGK trang 132, bài 1-5</span>
+                <span class="badge badge-green" style="margin-left:auto">Đã làm</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg3);border-radius:var(--r)">
+                <span style="font-size:14px">✅</span>
+                <span style="font-size:13px;color:var(--text2)">SBT bài tích phân từng phần 3 bài</span>
+                <span class="badge badge-green" style="margin-left:auto">Đã làm</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg3);border-radius:var(--r)">
+                <span style="font-size:14px">⬜</span>
+                <span style="font-size:13px;color:var(--text2)">Đề luyện tích phân — tờ phô tô</span>
+                <span class="badge badge-amber" style="margin-left:auto">Chưa làm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form ghi buổi mới (ẩn mặc định) -->
+      <div id="new-session-form" style="display:none">
+        <div class="card">
+          <div class="card-title">📝 Ghi buổi học mới</div>
+          <div class="grid-2">
+            <div>
+              <div class="form-group">
+                <label class="form-label">Chủ đề</label>
+                <input class="form-input" placeholder="VD: Tích phân — Phương pháp thế">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ngày học</label>
+                <input class="form-input" type="date">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Thời lượng (phút)</label>
+                <input class="form-input" type="number" value="90">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Trạng thái</label>
+                <select class="form-select">
+                  <option>Completed</option>
+                  <option>In Progress</option>
+                  <option>Revision Needed</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <div style="margin-bottom:10px">
+                <div class="form-label" style="margin-bottom:10px">Đánh giá 5 chỉ số (1-10)</div>
+                <div id="score-sliders" style="display:flex;flex-direction:column;gap:12px">
+                  <!-- generated by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nhật ký — Điểm mạnh</label>
+            <textarea class="form-textarea" placeholder="Học sinh làm tốt điều gì hôm nay?"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nhật ký — Khó khăn</label>
+            <textarea class="form-textarea" placeholder="Điểm nào còn yếu, cần cải thiện?"></textarea>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" onclick="saveSession()">Lưu buổi học</button>
+            <button class="btn btn-secondary" onclick="hideNewSession()">Hủy</button>
+          </div>
+        </div>
+      </div>
+    </div><!-- /panel-sessions -->
+
+
+    <!-- ══════════════════════════════════════
+         PANEL: PORTFOLIO
+    ══════════════════════════════════════ -->
+    <div class="panel" id="panel-portfolio">
+      <div class="section-header" style="margin-bottom:20px">
+        <div>
+          <div class="section-title" style="font-size:15px;margin-bottom:3px">Portfolio bài làm</div>
+          <div class="section-sub">Lưu trữ và so sánh tiến bộ qua thời gian</div>
+        </div>
+        <button class="btn btn-primary">+ Upload bài làm</button>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-title">So sánh bài đầu tiên vs mới nhất</div>
+        <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center">
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;text-align:center">
+            <div style="font-size:32px;margin-bottom:8px">📄</div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px">Bài kiểm tra #1</div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:10px">15/06/2025 · Hàm số</div>
+            <div style="font-size:28px;font-weight:700;font-family:var(--mono);color:var(--red)">4.5đ</div>
+            <div style="font-size:11px;color:var(--text3)">Điểm ban đầu</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:24px;color:var(--green)">→</div>
+            <div style="font-size:11px;color:var(--green);font-weight:600;white-space:nowrap">+1.9đ cải thiện</div>
+          </div>
+          <div style="background:var(--bg3);border:1px solid rgba(62,207,142,0.2);border-radius:var(--r-lg);padding:20px;text-align:center">
+            <div style="font-size:32px;margin-bottom:8px">📄</div>
+            <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px">Bài thi thử #5</div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:10px">10/05/2026 · Tổng hợp</div>
+            <div style="font-size:28px;font-weight:700;font-family:var(--mono);color:var(--green)">6.4đ</div>
+            <div style="font-size:11px;color:var(--green)">Điểm hiện tại</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="portfolio-grid">
+        <div class="portfolio-item">
+          <div class="portfolio-thumb">📝</div>
+          <div class="portfolio-info">
+            <div class="portfolio-name">Đề thi thử #5 — Tổng hợp</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+              <div class="portfolio-date">10/05/2026</div>
+              <span class="badge badge-green">6.4đ</span>
+            </div>
+          </div>
+        </div>
+        <div class="portfolio-item">
+          <div class="portfolio-thumb">📝</div>
+          <div class="portfolio-info">
+            <div class="portfolio-name">Kiểm tra giữa kỳ — Tích phân</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+              <div class="portfolio-date">25/04/2026</div>
+              <span class="badge badge-blue">6.0đ</span>
+            </div>
+          </div>
+        </div>
+        <div class="portfolio-item">
+          <div class="portfolio-thumb">📸</div>
+          <div class="portfolio-info">
+            <div class="portfolio-name">Bài tập Hình học Oxyz #12</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+              <div class="portfolio-date">18/04/2026</div>
+              <span class="badge badge-green">Đúng 4/5</span>
+            </div>
+          </div>
+        </div>
+        <div class="portfolio-item">
+          <div class="portfolio-thumb">📄</div>
+          <div class="portfolio-info">
+            <div class="portfolio-name">Đề thi thử #4 — Tổng hợp</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+              <div class="portfolio-date">05/04/2026</div>
+              <span class="badge badge-amber">5.8đ</span>
+            </div>
+          </div>
+        </div>
+        <div class="portfolio-item">
+          <div class="portfolio-thumb">📝</div>
+          <div class="portfolio-info">
+            <div class="portfolio-name">Bài kiểm tra Xác suất</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+              <div class="portfolio-date">20/03/2026</div>
+              <span class="badge badge-amber">5.5đ</span>
+            </div>
+          </div>
+        </div>
+        <div class="portfolio-item">
+          <div class="portfolio-thumb">📄</div>
+          <div class="portfolio-info">
+            <div class="portfolio-name">Đề thi thử #1 — Tổng hợp</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+              <div class="portfolio-date">15/01/2026</div>
+              <span class="badge badge-red">5.0đ</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /panel-portfolio -->
+
+
+    <!-- ══════════════════════════════════════
+         PANEL: TIẾN ĐỘ
+    ══════════════════════════════════════ -->
+    <div class="panel" id="panel-progress">
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-title">Điểm thi thử theo thời gian</div>
+          <div class="chart-wrap tall">
+            <canvas id="score-chart" role="img" aria-label="Biểu đồ điểm thi thử theo thời gian"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Phân tích lỗi sai</div>
+          <div class="chart-wrap tall">
+            <canvas id="error-chart" role="img" aria-label="Biểu đồ phân tích lỗi sai theo chủ đề"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Tiến độ từng chủ đề</div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px">
+          <div>
+            <div class="prog-row">
+              <div class="prog-header"><span class="prog-name">Hàm số & đồ thị</span><span class="prog-val badge badge-green">95%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:95%;background:var(--green)"></div></div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-header"><span class="prog-name">Mũ & Logarithm</span><span class="prog-val badge badge-green">88%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:88%;background:var(--green)"></div></div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-header"><span class="prog-name">Lượng giác</span><span class="prog-val badge badge-blue">80%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:80%;background:var(--accent)"></div></div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-header"><span class="prog-name">Đạo hàm & ứng dụng</span><span class="prog-val badge badge-blue">78%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:78%;background:var(--accent)"></div></div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-header"><span class="prog-name">Tích phân</span><span class="prog-val badge badge-amber">65%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:65%;background:var(--amber)"></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="prog-row">
+              <div class="prog-header"><span class="prog-name">Hình học không gian</span><span class="prog-val badge badge-amber">62%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:62%;background:var(--amber)"></div></div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-header"><span class="prog-name">Xác suất & Thống kê</span><span class="prog-val badge badge-amber">58%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:58%;background:var(--amber)"></div></div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-header"><span class="prog-name">Tổ hợp & Nhị thức</span><span class="prog-val badge badge-amber">60%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:60%;background:var(--amber)"></div></div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-header"><span class="prog-name">Số phức</span><span class="prog-val badge badge-red">45%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:45%;background:var(--red)"></div></div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-header"><span class="prog-name">Hình giải tích Oxy</span><span class="prog-val badge badge-amber">55%</span></div>
+              <div class="prog-track"><div class="prog-fill" style="width:55%;background:var(--amber)"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /panel-progress -->
+
+
+    <!-- ══════════════════════════════════════
+         PANEL: AI COACH
+    ══════════════════════════════════════ -->
+    <div class="panel" id="panel-ai">
+      <div class="chat-layout">
+        <div class="chat-main">
+          <div class="chat-header">
+            <div class="ai-av">🤖</div>
+            <div>
+              <div class="ai-name">AI Coach — Tuấn Anh</div>
+              <div class="ai-status">Đang hoạt động</div>
+            </div>
+          </div>
+          <div class="chat-msgs" id="chat-msgs">
+            <div class="msg ai">
+              <div class="msg-bubble">
+                Xin chào! Tôi là AI Coach của Tuấn Anh 👋<br><br>
+                Tôi đã phân tích <strong>28 buổi học</strong>, điểm số và nhật ký. Đây là tình hình hiện tại:<br><br>
+                • Growth Index: <strong>74/100</strong> — Good, đang tiến bộ tốt<br>
+                • Điểm TB thi thử: <strong>6.4đ</strong>, còn cách mục tiêu 7đ là 0.6đ<br>
+                • Còn <strong>20 ngày</strong> đến kỳ thi THPT<br><br>
+                Điểm yếu nhất hiện tại: <strong>Số phức (45%)</strong> và <strong>Tích phân ứng dụng (65%)</strong><br><br>
+                Bạn muốn hỏi gì hoặc cần tôi phân tích gì không?
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Hỏi về học sinh hoặc yêu cầu phân tích..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){sendAI();event.preventDefault()}">
+            <button class="send-btn" id="send-btn" onclick="sendAI()">Gửi ↗</button>
+          </div>
+        </div>
+
+        <div class="chat-sidebar">
+          <div class="chat-sidebar-card">
+            <div class="chat-sidebar-title">Phân tích nhanh</div>
+            <button class="quick-btn" onclick="askAI('Phân tích điểm yếu của Tuấn Anh và đề xuất kế hoạch ôn tập 3 tuần cuối')">📊 Phân tích điểm yếu</button>
+            <button class="quick-btn" onclick="askAI('Tóm tắt tiến bộ tháng 5/2026 để gửi cho phụ huynh')">👨‍👩‍👦 Báo cáo phụ huynh</button>
+            <button class="quick-btn" onclick="askAI('Đề xuất kế hoạch học 3 tuần còn lại đến kỳ thi THPT')">📅 Kế hoạch 3 tuần thi</button>
+            <button class="quick-btn" onclick="askAI('Ra 3 bài Số phức mức cơ bản cho Tuấn Anh luyện tập')">📝 Ra bài tập Số phức</button>
+            <button class="quick-btn" onclick="askAI('Confidence giảm trong 4 tuần gần đây. Cách cải thiện tâm lý trước kỳ thi?')">💪 Cải thiện tâm lý thi</button>
+          </div>
+          <div class="chat-sidebar-card">
+            <div class="chat-sidebar-title">Thông tin học sinh</div>
+            <div class="ctx-row"><span class="ctx-key">Tên</span><span class="ctx-val" style="font-family:var(--font);font-size:12px">Tuấn Anh</span></div>
+            <div class="ctx-row"><span class="ctx-key">Growth Index</span><span class="ctx-val" style="color:var(--purple)">74/100</span></div>
+            <div class="ctx-row"><span class="ctx-key">Điểm TB</span><span class="ctx-val" style="color:var(--green)">6.4đ</span></div>
+            <div class="ctx-row"><span class="ctx-key">Buổi học</span><span class="ctx-val">28 buổi</span></div>
+            <div class="ctx-row"><span class="ctx-key">Còn lại</span><span class="ctx-val" style="color:var(--red)">20 ngày</span></div>
+            <div class="ctx-row"><span class="ctx-key">Điểm yếu</span><span class="ctx-val" style="font-family:var(--font);font-size:11px;color:var(--red)">Số phức</span></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /panel-ai -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── PANEL NAVIGATION ─────────────────────────────────────────────
+const PAGE_META = {
+  dashboard: ['Dashboard', 'Xem nhanh tình hình học tập'],
+  roadmap:   ['Roadmap', '102 buổi học · Thứ 4 & Thứ 7'],
+  sessions:  ['Buổi học', 'Nhật ký và đánh giá từng buổi'],
+  portfolio: ['Portfolio', 'Bài làm và so sánh tiến bộ'],
+  progress:  ['Tiến độ', 'Biểu đồ phân tích theo thời gian'],
+  ai:        ['AI Coach', 'Phân tích và đề xuất cá nhân hóa'],
+};
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + id + "'")) n.classList.add('active');
+  });
+  const meta = PAGE_META[id] || [id, ''];
+  document.getElementById('page-title').textContent = meta[0];
+  document.getElementById('page-sub').textContent = meta[1];
+  if (id === 'progress') { initScoreChart(); initErrorChart(); }
+  if (id === 'dashboard') { initProgressChart(); initRingChart(); }
+}
+
+// ── TAB SWITCHER ─────────────────────────────────────────────────
+function switchChartTab(el, range) {
+  el.closest('div').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── ROADMAP DATA ─────────────────────────────────────────────────
+const ROADMAP = [
+  {n:1, topic:'Hàm số — Khảo sát và BBT', date:'Thứ 4, 04/06/2025', status:'done'},
+  {n:2, topic:'Hàm số — Đồ thị và cực trị', date:'Thứ 7, 07/06/2025', status:'done'},
+  {n:3, topic:'Hàm số — GTLN & GTNN', date:'Thứ 4, 11/06/2025', status:'done'},
+  {n:4, topic:'Mũ & Logarithm — Định nghĩa, tính chất', date:'Thứ 7, 14/06/2025', status:'done'},
+  {n:5, topic:'Mũ & Logarithm — Phương trình mũ', date:'Thứ 4, 18/06/2025', status:'done'},
+  {n:6, topic:'Mũ & Logarithm — Bất phương trình log', date:'Thứ 7, 21/06/2025', status:'done'},
+  {n:7, topic:'Lượng giác — Công thức cơ bản', date:'Thứ 4, 25/06/2025', status:'done'},
+  {n:8, topic:'Lượng giác — Phương trình lượng giác', date:'Thứ 7, 28/06/2025', status:'done'},
+  {n:9, topic:'Mini test giai đoạn 1', date:'Thứ 4, 02/07/2025', status:'done'},
+  {n:10, topic:'Đạo hàm — Quy tắc và công thức', date:'Thứ 7, 05/07/2025', status:'done'},
+  {n:11, topic:'Đạo hàm — Tiếp tuyến đường cong', date:'Thứ 4, 09/07/2025', status:'done'},
+  {n:12, topic:'Đạo hàm — Đơn điệu và cực trị', date:'Thứ 7, 12/07/2025', status:'done'},
+  {n:20, topic:'Tích phân — Bất định', date:'Thứ 7, 09/08/2025', status:'done'},
+  {n:22, topic:'Tích phân — Xác định', date:'Thứ 7, 23/08/2025', status:'done'},
+  {n:24, topic:'Tích phân — Từng phần', date:'Thứ 7, 06/09/2025', status:'done'},
+  {n:26, topic:'Hình học không gian — Thể tích', date:'Thứ 7, 20/09/2025', status:'done'},
+  {n:28, topic:'Hình học không gian — Oxyz', date:'Thứ 7, 04/10/2025', status:'done'},
+  {n:30, topic:'Tích phân ứng dụng', date:'Thứ 4, 15/10/2025', status:'revision'},
+  {n:31, topic:'Hình học Oxyz — Phương trình mặt phẳng', date:'Thứ 7, 18/10/2025', status:'current'},
+  {n:32, topic:'Tích phân — Ôn luyện', date:'Thứ 4, 22/10/2025', status:'upcoming'},
+  {n:33, topic:'Xác suất & Thống kê — Biến ngẫu nhiên', date:'Thứ 7, 25/10/2025', status:'upcoming'},
+  {n:40, topic:'Tổ hợp & Nhị thức Newton', date:'Thứ 7, 13/12/2025', status:'upcoming'},
+  {n:50, topic:'Số phức — Dạng đại số', date:'Thứ 7, 07/02/2026', status:'upcoming'},
+  {n:60, topic:'Đề thi thử tổng hợp #1', date:'Thứ 4, 11/03/2026', status:'upcoming'},
+  {n:80, topic:'Luyện đề — Tốc độ và chiến thuật', date:'Thứ 7, 02/05/2026', status:'upcoming'},
+  {n:102, topic:'🏆 Kỳ thi THPT Quốc gia', date:'Tháng 6/2026', status:'upcoming'},
+];
+
+function buildRoadmap() {
+  const container = document.getElementById('roadmap-list');
+  if (!container) return;
+  let html = '';
+  ROADMAP.forEach(r => {
+    const statusClass = r.status === 'done' ? 'status-done' : r.status === 'current' ? 'status-current' : r.status === 'revision' ? 'status-revision' : 'status-upcoming';
+    const statusLabel = r.status === 'done' ? 'Completed' : r.status === 'current' ? 'In Progress' : r.status === 'revision' ? 'Revision' : 'Upcoming';
+    const numClass = r.status === 'done' ? 'done' : r.status === 'current' ? 'current' : '';
+    html += `<div class="roadmap-row">
+      <div class="roadmap-num ${numClass}">${r.n}</div>
+      <div style="flex:1">
+        <div class="roadmap-topic">${r.topic}</div>
+        <div class="roadmap-date">${r.date}</div>
+      </div>
+      <span class="roadmap-status ${statusClass}">${statusLabel}</span>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+// ── SESSION LIST ─────────────────────────────────────────────────
+const SESSIONS = [
+  {id:1, topic:'Tích phân — Phương pháp từng phần', date:'18/05/2026', score:7.0, status:'done'},
+  {id:2, topic:'Hình học Oxyz — Phương trình mặt phẳng', date:'14/05/2026', score:7.4, status:'done'},
+  {id:3, topic:'Tích phân — Ứng dụng tính diện tích', date:'11/05/2026', score:6.0, status:'revision'},
+  {id:4, topic:'Hình học Oxyz — Khoảng cách điểm-mặt phẳng', date:'07/05/2026', score:6.8, status:'done'},
+  {id:5, topic:'Tổ hợp — Chỉnh hợp và tổ hợp', date:'03/05/2026', score:6.5, status:'done'},
+  {id:6, topic:'Xác suất — Biến ngẫu nhiên rời rạc', date:'30/04/2026', score:5.8, status:'revision'},
+];
+
+function buildSessionList() {
+  const el = document.getElementById('session-list');
+  if (!el) return;
+  let html = '';
+  SESSIONS.forEach(s => {
+    const scoreColor = s.score >= 7 ? 'var(--green)' : s.score >= 6 ? 'var(--amber)' : 'var(--red)';
+    const statusBadge = s.status === 'done' ? '<span class="badge badge-green">✓ Done</span>' : '<span class="badge badge-amber">⚠ Revision</span>';
+    html += `<div style="padding:12px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;border-radius:var(--r)" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+        <div style="font-size:13px;font-weight:500;color:var(--text);flex:1;margin-right:8px">${s.topic}</div>
+        <div style="font-size:16px;font-weight:700;font-family:var(--mono);color:${scoreColor}">${s.score}đ</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:var(--text3)">${s.date}</span>
+        ${statusBadge}
+      </div>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+// ── SESSION FORM ─────────────────────────────────────────────────
+const SCORE_ITEMS = ['Logic Thinking','Participation','Persistence','Application','Confidence'];
+function buildScoreSliders() {
+  const el = document.getElementById('score-sliders');
+  if (!el) return;
+  let html = '';
+  SCORE_ITEMS.forEach((item, i) => {
+    html += `<div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+        <span style="color:var(--text2)">${item}</span>
+        <span style="color:var(--accent);font-family:var(--mono)" id="sv${i}">7</span>
+      </div>
+      <input type="range" min="1" max="10" value="7" style="width:100%;accent-color:var(--accent)" oninput="document.getElementById('sv${i}').textContent=this.value">
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+function showNewSession() {
+  document.getElementById('new-session-form').style.display = 'block';
+  document.getElementById('new-session-form').scrollIntoView({behavior:'smooth'});
+}
+function hideNewSession() {
+  document.getElementById('new-session-form').style.display = 'none';
+}
+function saveSession() {
+  alert('✅ Buổi học đã được lưu! Trong phiên bản thực với Supabase, dữ liệu sẽ được lưu vào database.');
+  hideNewSession();
+}
+
+// ── CHARTS ───────────────────────────────────────────────────────
+const CHART_DEFAULTS = {
+  color: 'rgba(232,236,244,0.7)',
+  gridColor: 'rgba(255,255,255,0.05)',
+  font: {family: "'DM Sans', sans-serif", size: 11},
+};
+
+let progressChart, ringChart, scoreChart, errorChart;
+
+function initProgressChart() {
+  const ctx = document.getElementById('progress-chart');
+  if (!ctx || progressChart) return;
+  const labels = ['T10','T11','T12','T1','T2','T3','T4','T5'];
+  progressChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {label:'Logic Thinking', data:[4,5,5,6,7,7,8,8], borderColor:'#6c8fff', backgroundColor:'rgba(108,143,255,0.06)', tension:0.4, fill:true, pointRadius:3, borderWidth:2},
+        {label:'Participation', data:[5,5,6,6,7,7,7,7], borderColor:'#3ecf8e', backgroundColor:'rgba(62,207,142,0.06)', tension:0.4, fill:true, pointRadius:3, borderWidth:2},
+        {label:'Confidence', data:[3,4,4,5,5,5,6,6], borderColor:'#f5a623', backgroundColor:'rgba(245,166,35,0.06)', tension:0.4, fill:true, pointRadius:3, borderWidth:2},
+        {label:'Homework', data:[5,5,6,6,7,6,7,7], borderColor:'#a78bfa', backgroundColor:'rgba(167,139,250,0.06)', tension:0.4, fill:true, pointRadius:3, borderWidth:2},
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{min:0,max:10,ticks:{color:CHART_DEFAULTS.color,stepSize:2,font:CHART_DEFAULTS.font},grid:{color:CHART_DEFAULTS.gridColor}},
+        x:{ticks:{color:CHART_DEFAULTS.color,font:CHART_DEFAULTS.font},grid:{color:CHART_DEFAULTS.gridColor}},
+      }
+    }
+  });
+}
+
+function initRingChart() {
+  const ctx = document.getElementById('ring-chart');
+  if (!ctx || ringChart) return;
+  ringChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      datasets:[{
+        data:[74,26],
+        backgroundColor:['#a78bfa','rgba(255,255,255,0.05)'],
+        borderWidth:0, borderRadius:[4,0],
+      }]
+    },
+    options:{
+      cutout:'76%',responsive:false,
+      plugins:{legend:{display:false},tooltip:{enabled:false}},
+    }
+  });
+}
+
+function initScoreChart() {
+  const ctx = document.getElementById('score-chart');
+  if (!ctx || scoreChart) return;
+  scoreChart = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels:['T10','T11','T12','T1','T2','T3','T4','T5'],
+      datasets:[
+        {label:'Điểm thi thử', data:[4.5,5.0,5.2,5.5,5.8,6.0,6.0,6.4], borderColor:'#6c8fff', backgroundColor:'rgba(108,143,255,0.08)', tension:0.4, fill:true, pointRadius:4, borderWidth:2},
+        {label:'Mục tiêu 7đ', data:[7,7,7,7,7,7,7,7], borderColor:'#3ecf8e', borderDash:[5,4], pointRadius:0, fill:false, borderWidth:1.5},
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{min:0,max:10,ticks:{color:CHART_DEFAULTS.color,stepSize:2,font:CHART_DEFAULTS.font},grid:{color:CHART_DEFAULTS.gridColor}},
+        x:{ticks:{color:CHART_DEFAULTS.color,font:CHART_DEFAULTS.font},grid:{color:CHART_DEFAULTS.gridColor}},
+      }
+    }
+  });
+}
+
+function initErrorChart() {
+  const ctx = document.getElementById('error-chart');
+  if (!ctx || errorChart) return;
+  errorChart = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels:['Hàm số','Mũ-Log','Lượng giác','Đạo hàm','Tích phân','Hình học','Xác suất','Số phức'],
+      datasets:[{
+        label:'Số lỗi sai',
+        data:[3,4,5,6,12,9,10,15],
+        backgroundColor:['#3ecf8e','#3ecf8e','#6c8fff','#6c8fff','#f5a623','#f5a623','#f06060','#f06060'],
+        borderRadius:4,
+        borderSkipped:false,
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{ticks:{color:CHART_DEFAULTS.color,font:CHART_DEFAULTS.font},grid:{color:CHART_DEFAULTS.gridColor}},
+        x:{ticks:{color:CHART_DEFAULTS.color,font:CHART_DEFAULTS.font,maxRotation:45},grid:{display:false}},
+      }
+    }
+  });
+}
+
+// ── AI CHAT ──────────────────────────────────────────────────────
+const SYSTEM_PROMPT = `Bạn là AI Coach hỗ trợ gia sư Toán THPT trong hệ thống theo dõi học sinh 1-1.
+
+Thông tin học sinh:
+- Tên: Nguyễn Tuấn Anh, lớp 12A2
+- Learning Growth Index: 74/100 (Good)
+- Điểm TB thi thử hiện tại: 6.4/10, mục tiêu: 7.0
+- Buổi đã học: 28/102 buổi
+- Còn 20 ngày đến kỳ thi THPT tháng 6/2026
+- Điểm mạnh: Hàm số (95%), Mũ-Log (88%), Logic Thinking (8/10)
+- Điểm yếu: Số phức (45%), Xác suất (58%), Confidence giảm 4 tuần gần đây
+- Buổi gần nhất: Tích phân từng phần — Logic 8, Participation 7, Persistence 8, Application 6, Confidence 6
+
+Vai trò: Phân tích dữ liệu, đề xuất kế hoạch, cảnh báo xu hướng xấu, tóm tắt báo cáo cho phụ huynh, ra bài tập phù hợp.
+Ngôn ngữ: Tiếng Việt, chuyên nghiệp nhưng thân thiện. Phản hồi ngắn gọn, có số liệu cụ thể.`;
+
+let chatHistory = [];
+
+async function sendAI() {
+  const input = document.getElementById('chat-input');
+  const btn = document.getElementById('send-btn');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  btn.disabled = true;
+  appendMsg('user', msg);
+  chatHistory.push({role:'user', content:msg});
+
+  const typingEl = appendMsg('ai', '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>');
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system: SYSTEM_PROMPT,
+        messages: chatHistory,
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.map(c => c.text||'').join('') || 'Có lỗi xảy ra, vui lòng thử lại.';
+    typingEl.querySelector('.msg-bubble').innerHTML = reply.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+    chatHistory.push({role:'assistant', content:reply});
+    if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+  } catch(e) {
+    typingEl.querySelector('.msg-bubble').textContent = '⚠ Không kết nối được. Vui lòng thử lại.';
+  }
+  btn.disabled = false;
+}
+
+function appendMsg(role, html) {
+  const box = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.innerHTML = `<div class="msg-bubble">${html}</div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+function askAI(q) {
+  showPanel('ai');
+  setTimeout(() => {
+    document.getElementById('chat-input').value = q;
+    sendAI();
+  }, 100);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+buildRoadmap();
+buildSessionList();
+buildScoreSliders();
+initProgressChart();
+initRingChart();
+</script>
+</body>
+</html>
+HTMLEOF
+echo "Done: $(wc -l < /mnt/user-data/outputs/tutor_app.html) lines"
+Output
+
+Done: 1361 lines
+Done
+
+You are out of free messages until 7:50 PM
